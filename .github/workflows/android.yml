@@ -42,8 +42,18 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: android-${{ github.run_number }}
         run: |
-          gh release create "android-${{ github.run_number }}" chore-points.apk \
-            --title "Android build ${{ github.run_number }}" \
-            --notes "Install on Android: open this page on the phone, download chore-points.apk and allow installing from this source." \
-            --latest
+          # Retry: uploads to GitHub occasionally fail. A failed attempt can leave an empty draft, so remove it first.
+          for attempt in 1 2 3; do
+            gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+            if gh release create "$TAG" chore-points.apk \
+                --title "Android build ${{ github.run_number }}" \
+                --notes "Install on Android: open this page on the phone, download chore-points.apk and allow installing from this source." \
+                --latest; then
+              exit 0
+            fi
+            echo "Attempt $attempt failed, retrying in 15 s"
+            sleep 15
+          done
+          exit 1
