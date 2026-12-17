@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { store } from '../data';
 import { CHILD_COLORS } from '../domain/defaults';
 import type { ChoreSet, Settings, Task } from '../domain/types';
-import { AS_NEEDED, formatMoney, hashPin, maxPoints, newId, setIdFor, weekIdOf } from '../domain/week';
+import { AS_NEEDED, formatMoney, hashPin, timesLabel, maxPoints, newId, setIdFor, weekIdOf } from '../domain/week';
 
 interface Props {
   familyId: string;
@@ -224,15 +224,41 @@ export function SettingsScreen({ familyId, settings, now }: Props) {
                     <span>How often</span>
                     <select
                       value={t.timesPerWeek}
-                      onChange={(e) => updateTask(s.id, t.id, (x) => void (x.timesPerWeek = Number(e.target.value)))}
+                      onChange={(e) =>
+                        updateTask(s.id, t.id, (x) => {
+                          x.timesPerWeek = Number(e.target.value);
+                          delete x.fullPointsAt;
+                        })
+                      }
                     >
                       {FREQUENCIES.map((n) => (
                         <option key={n} value={n}>
-                          {n === AS_NEEDED ? 'As needed' : n === 7 ? 'Every day' : `${n}× a week`}
+                          {timesLabel(n)}
                         </option>
                       ))}
                     </select>
                   </label>
+                  {t.timesPerWeek > 1 && (
+                    <label className="field">
+                      <span>Full points from</span>
+                      <select
+                        value={t.fullPointsAt ?? t.timesPerWeek}
+                        onChange={(e) =>
+                          updateTask(s.id, t.id, (x) => {
+                            const n = Number(e.target.value);
+                            if (n >= x.timesPerWeek) delete x.fullPointsAt;
+                            else x.fullPointsAt = n;
+                          })
+                        }
+                      >
+                        {Array.from({ length: t.timesPerWeek }, (_, i) => i + 1).map((n) => (
+                          <option key={n} value={n}>
+                            {n}×
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
                   <button
                     className="icon-btn"
                     aria-label={`Remove ${t.name}`}

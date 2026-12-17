@@ -70,7 +70,7 @@ describe('scoring', () => {
   const one = [true, false, false, false, false, false, false];
   it('gives points only for fully completed tasks', () => {
     const rec = week({
-      'a-dishwasher': [true, true, true, true, true, true, false], // 6/7: no points
+      'a-dishwasher': [true, true, true, true, false, false, false], // 4 days: no points
       'a-mop': one, // 1/2: no points
       'a-trash': [false, false, true, false, false, false, false], // as needed, ticked: 5
       'a-plants': one, // 1
@@ -78,6 +78,15 @@ describe('scoring', () => {
     });
     expect(autoPoints(rec, setA.tasks)).toBe(7);
     expect(allComplete(rec, setA.tasks)).toBe(false);
+  });
+  it('gives full dishwasher points from 5 days', () => {
+    const dw = setA.tasks.find((t) => t.id === 'a-dishwasher')!;
+    expect(autoPoints(week({ 'a-dishwasher': [true, false, true, true, false, true, true] }), [dw])).toBe(5);
+    expect(autoPoints(week({ 'a-dishwasher': [true, false, true, true, false, false, true] }), [dw])).toBe(0);
+  });
+  it('keeps the laundry at every day', () => {
+    const lb = setB.tasks.find((t) => t.id === 'b-laundry')!;
+    expect(autoPoints(week({ 'b-laundry': [true, true, true, true, true, true, false] }), [lb])).toBe(0);
   });
   it('counts the own room like any other chore (1 point)', () => {
     const checks: Record<string, boolean[]> = {};
@@ -93,7 +102,7 @@ describe('scoring', () => {
   });
   it('labels frequencies like the cards', () => {
     expect(setA.tasks.map(frequencyLabel)).toEqual([
-      '1× a week', 'As needed', '1× a week', 'Every day', '2× a week', '1× a week', '1× a week',
+      '1× a week', 'As needed', '1× a week', 'Every day (5 = full points)', '2× a week', '1× a week', '1× a week',
     ]);
   });
 });
@@ -141,6 +150,17 @@ describe('migration', () => {
     expect(v3.sets.map((x) => maxPoints(x.tasks))).toEqual([21, 21]);
     expect(v3.moneyPerPoint).toBe(3);
     expect(v3.children).toEqual(s.children);
+    expect(v3.sets[0].tasks.find((t) => t.id === 'a-dishwasher')?.fullPointsAt).toBe(5);
     expect(migrateSettings(v3)).toBeNull();
+  });
+  it('adds the 5-day rule to a v3 family without touching other chores', () => {
+    const s = defaultSettings({ childNames: ['a', 'b'], parentPinHash: 'x', anchorWeekId: '2026-12-14' });
+    const v3 = structuredClone(s);
+    v3.schemaVersion = 3;
+    delete v3.sets[0].tasks.find((t) => t.id === 'a-dishwasher')!.fullPointsAt;
+    v3.sets[0].tasks[0].points = 9; // a parent's own change
+    const v4 = migrateSettings(v3)!;
+    expect(v4.sets[0].tasks.find((t) => t.id === 'a-dishwasher')?.fullPointsAt).toBe(5);
+    expect(v4.sets[0].tasks[0].points).toBe(9);
   });
 });

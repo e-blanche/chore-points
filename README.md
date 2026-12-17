@@ -21,7 +21,7 @@ A small family app for weekly household chores. Kids tick their chores day by da
 
 ## Default chores (from the family's paper cards, v6)
 
-1 point = 2 PLN. Each set has 7 chores worth 21 points (42 PLN) a week. "As needed" chores (the kitchen trash) are ticked each time; they count as done once ticked at least once that week, and the parent can still adjust the points at review.
+1 point = 2 PLN. Each set has 7 chores worth 21 points (42 PLN) a week. "As needed" chores (the kitchen trash) are ticked each time; they count as done once ticked at least once that week, and the parent can still adjust the points at review. A daily chore can earn full points before 7/7 ("Full points from" in Settings); the dishwasher does from 5 days.
 
 ### Set A: Ground floor + plants
 
@@ -30,7 +30,7 @@ A small family app for weekly household chores. Kids tick their chores day by da
 | Vacuum the living room | | 1× a week | 1 |
 | Take out the kitchen trash | Mixed, paper, plastic, glass, bio | As needed | 5 |
 | Clean the ground-floor bathroom | Sink, mirror, floor, toilet, empty the bin | 1× a week | 4 |
-| Unload the dishwasher | | Every day | 5 |
+| Unload the dishwasher | Full points from 5 days | Every day | 5 |
 | Vacuum and mop the tiled floor | Hallway and kitchen | 2× a week | 4 |
 | Water the plants in the whole house | | 1× a week | 1 |
 | Tidy up your own room | Vacuum, put clothes away in the wardrobe, take dishes back, empty the bin | 1× a week | 1 |

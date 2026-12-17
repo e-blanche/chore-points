@@ -8,6 +8,8 @@ export interface Task {
   points: number;
   /** How many times per week it must be done. 7 = every day. */
   timesPerWeek: number;
+  /** Ticks that already earn full points, if fewer than `timesPerWeek` (e.g. dishwasher: daily, 5 is enough). */
+  fullPointsAt?: number;
 }
 
 /** A set of chores (e.g. "Set A"). */

@@ -37,7 +37,7 @@ export const DEFAULT_SETS: ChoreSet[] = [
         points: 4,
         timesPerWeek: 1,
       },
-      { id: 'a-dishwasher', name: 'Unload the dishwasher', points: 5, timesPerWeek: 7 },
+      { id: 'a-dishwasher', name: 'Unload the dishwasher', points: 5, timesPerWeek: 7, fullPointsAt: 5 },
       {
         id: 'a-mop',
         name: 'Vacuum and mop the tiled floor',
@@ -124,20 +124,30 @@ export function defaultSettings(
   };
 }
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 /**
  * Brings settings saved by an older version up to date. Returns null when nothing changed.
  * v3: Set A and Set B get the chores from the v6 paper cards (7 chores, 21 points each).
  * Earlier versions only had the v2 cards, so their task lists are replaced; set names,
  * children, money and everything else stay as they are.
+ * v4: the dishwasher earns full points from 5 days (if the parent hasn't set it already).
  */
 export function migrateSettings(s: Settings): Settings | null {
   if ((s.schemaVersion ?? 1) >= SCHEMA_VERSION) return null;
   const next = structuredClone(s);
-  for (const def of DEFAULT_SETS) {
-    const set = next.sets.find((x) => x.id === def.id);
-    if (set) set.tasks = structuredClone(def.tasks);
+  const from = s.schemaVersion ?? 1;
+  if (from < 3) {
+    for (const def of DEFAULT_SETS) {
+      const set = next.sets.find((x) => x.id === def.id);
+      if (set) set.tasks = structuredClone(def.tasks);
+    }
+  }
+  if (from < 4) {
+    for (const set of next.sets) {
+      const dw = set.tasks.find((t) => t.id === 'a-dishwasher');
+      if (dw && dw.timesPerWeek === 7 && dw.fullPointsAt === undefined) dw.fullPointsAt = 5;
+    }
   }
   next.schemaVersion = SCHEMA_VERSION;
   return next;

@@ -201,3 +201,5 @@ h3 { font-size: 1rem; margin-top: 20px; }
 .set-option { border: 2px solid var(--line); background: #fff; border-radius: 12px; padding: 10px; display: grid; gap: 2px; text-align: left; }
 .set-option span { font-size: 0.78rem; color: var(--muted); }
 .set-option.chosen { border-color: var(--accent); background: #ece9fb; }
+.edit-tasks .field-row .field:first-child { flex: 0 0 64px; }
+.edit-tasks .field-row select { padding-right: 4px; }
