@@ -1,19 +1,20 @@
 import type { ChoreSet, Settings, Task } from './types';
+import { AS_NEEDED } from './week';
 
-/** Basic duty from the family rules: required every week, but worth no points. */
-export const ROOM_TASK_NAME = 'Tidy up and vacuum your own room';
-const roomTask = (id: string): Task => ({
+
+/**
+ * Default chore sets, as on the family's paper cards (tabele-obowiazkow-v6): 7 chores and
+ * 21 points per set. Everything here can be changed in the app (Parent → Settings).
+ * Task ids are kept stable between versions so ticks already made stay on the right chore.
+ */
+const ownRoom = (id: string): Task => ({
   id,
-  name: ROOM_TASK_NAME,
-  details: 'Your bedroom, properly. Part of the weekend cleaning',
-  points: 0,
+  name: 'Tidy up your own room',
+  details: 'Vacuum, put clothes away in the wardrobe, take dishes back, empty the bin',
+  points: 1,
   timesPerWeek: 1,
 });
 
-/**
- * Default chore sets. Everything here can be changed in the app
- * (Parent → Settings), so this is only the starting point.
- */
 export const DEFAULT_SETS: ChoreSet[] = [
   {
     id: 'A',
@@ -21,37 +22,31 @@ export const DEFAULT_SETS: ChoreSet[] = [
     subtitle: 'Ground floor + plants',
     inRotation: true,
     tasks: [
-      { id: 'a-dishwasher', name: 'Unload the dishwasher', points: 5, timesPerWeek: 7 },
+      { id: 'a-living-room', name: 'Vacuum the living room', points: 1, timesPerWeek: 1 },
       {
-        id: 'a-vacuum',
-        name: 'Vacuum the ground floor',
-        details: 'Room, hallway, bathroom, kitchen',
-        points: 4,
-        timesPerWeek: 1,
+        id: 'a-trash',
+        name: 'Take out the kitchen trash',
+        details: 'Mixed, paper, plastic, glass, bio',
+        points: 5,
+        timesPerWeek: AS_NEEDED,
       },
       {
         id: 'a-bathroom',
         name: 'Clean the ground-floor bathroom',
-        details: 'Sink, mirror, floor, toilet',
+        details: 'Sink, mirror, floor, toilet, empty the bin',
         points: 4,
         timesPerWeek: 1,
       },
-      {
-        id: 'a-trash',
-        name: 'Take out the kitchen trash',
-        details: 'Mixed waste and recycling',
-        points: 5,
-        timesPerWeek: 2,
-      },
+      { id: 'a-dishwasher', name: 'Unload the dishwasher', points: 5, timesPerWeek: 7 },
       {
         id: 'a-mop',
-        name: 'Mop the tiled floor',
+        name: 'Vacuum and mop the tiled floor',
         details: 'Hallway and kitchen',
-        points: 2,
-        timesPerWeek: 1,
+        points: 4,
+        timesPerWeek: 2,
       },
       { id: 'a-plants', name: 'Water the plants in the whole house', points: 1, timesPerWeek: 1 },
-      roomTask('a-room'),
+      ownRoom('a-room'),
     ],
   },
   {
@@ -61,31 +56,10 @@ export const DEFAULT_SETS: ChoreSet[] = [
     inRotation: true,
     tasks: [
       {
-        id: 'b-laundry',
-        name: 'Unpack the laundry bag',
-        details: 'Onto the table in the walk-in closet',
-        points: 4,
-        timesPerWeek: 7,
-      },
-      {
-        id: 'b-bathroom1',
-        name: 'Clean the 1st-floor bathroom',
-        details: 'Floor, mirror, sinks, toilet, bidet, shower, bin',
-        points: 7,
-        timesPerWeek: 1,
-      },
-      {
-        id: 'b-bathroom2',
-        name: 'Clean the 2nd-floor bathroom',
-        details: 'Floor, mirror, bathtub, toilet',
-        points: 4,
-        timesPerWeek: 1,
-      },
-      {
         id: 'b-vacuum1',
         name: 'Vacuum the 1st floor',
         details: 'Hallway, bathroom, walk-in closet',
-        points: 3,
+        points: 2,
         timesPerWeek: 1,
       },
       {
@@ -95,7 +69,29 @@ export const DEFAULT_SETS: ChoreSet[] = [
         points: 3,
         timesPerWeek: 1,
       },
-      roomTask('b-room'),
+      {
+        id: 'b-bathroom1',
+        name: 'Clean the 1st-floor bathroom',
+        details: 'Floor, mirror, sinks, toilet, bidet, shower, empty the bin',
+        points: 6,
+        timesPerWeek: 1,
+      },
+      {
+        id: 'b-bathroom2',
+        name: 'Clean the 2nd-floor bathroom',
+        details: 'Floor, mirror, bathtub, toilet, empty the bin',
+        points: 4,
+        timesPerWeek: 1,
+      },
+      {
+        id: 'b-laundry',
+        name: 'Unpack the laundry bag',
+        details: 'Onto the table in the walk-in closet',
+        points: 4,
+        timesPerWeek: 7,
+      },
+      { id: 'b-trash', name: 'Take out the recycling from the 1st floor', points: 1, timesPerWeek: 1 },
+      ownRoom('b-room'),
     ],
   },
 ];
@@ -128,18 +124,20 @@ export function defaultSettings(
   };
 }
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 /**
  * Brings settings saved by an older version up to date. Returns null when nothing changed.
- * v2: adds the "own room" basic duty to Set A and Set B (if they still exist and don't have it).
+ * v3: Set A and Set B get the chores from the v6 paper cards (7 chores, 21 points each).
+ * Earlier versions only had the v2 cards, so their task lists are replaced; set names,
+ * children, money and everything else stay as they are.
  */
 export function migrateSettings(s: Settings): Settings | null {
   if ((s.schemaVersion ?? 1) >= SCHEMA_VERSION) return null;
   const next = structuredClone(s);
-  for (const [setId, taskId] of [['A', 'a-room'], ['B', 'b-room']] as const) {
-    const set = next.sets.find((x) => x.id === setId);
-    if (set && !set.tasks.some((t) => t.id === taskId)) set.tasks.push(roomTask(taskId));
+  for (const def of DEFAULT_SETS) {
+    const set = next.sets.find((x) => x.id === def.id);
+    if (set) set.tasks = structuredClone(def.tasks);
   }
   next.schemaVersion = SCHEMA_VERSION;
   return next;

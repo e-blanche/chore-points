@@ -3,6 +3,7 @@ import { store } from '../data';
 import type { Child, Settings, WeekRecord } from '../domain/types';
 import {
   allComplete,
+  AS_NEEDED,
   DAY_LABELS,
   doneCount,
   formatMoney,
@@ -94,7 +95,8 @@ export function Review({ familyId, settings, rec, child, onClose }: Props) {
                 <div>
                   <div className="task-name">{t.name}</div>
                   <div className="task-meta">
-                    Done {done} of {need} · {t.points === 0 ? 'required, no points' : `max ${t.points} pts`}
+                    {t.timesPerWeek === AS_NEEDED ? `Done ${done}× (as needed)` : `Done ${done} of ${need}`} ·{' '}
+                    {t.points === 0 ? 'required, no points' : `max ${t.points} pts`}
                   </div>
                 </div>
                 {t.points === 0 ? (

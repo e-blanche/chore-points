@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { store } from '../data';
 import { CHILD_COLORS } from '../domain/defaults';
 import type { ChoreSet, Settings, Task } from '../domain/types';
-import { formatMoney, hashPin, maxPoints, newId, setIdFor, weekIdOf } from '../domain/week';
+import { AS_NEEDED, formatMoney, hashPin, maxPoints, newId, setIdFor, weekIdOf } from '../domain/week';
 
 interface Props {
   familyId: string;
@@ -10,7 +10,7 @@ interface Props {
   now: Date;
 }
 
-const FREQUENCIES = [1, 2, 3, 4, 5, 6, 7];
+const FREQUENCIES = [AS_NEEDED, 1, 2, 3, 4, 5, 6, 7];
 
 export function SettingsScreen({ familyId, settings, now }: Props) {
   const currentWeek = weekIdOf(now);
@@ -228,7 +228,7 @@ export function SettingsScreen({ familyId, settings, now }: Props) {
                     >
                       {FREQUENCIES.map((n) => (
                         <option key={n} value={n}>
-                          {n === 7 ? 'Every day' : `${n}× a week`}
+                          {n === AS_NEEDED ? 'As needed' : n === 7 ? 'Every day' : `${n}× a week`}
                         </option>
                       ))}
                     </select>

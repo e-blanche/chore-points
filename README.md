@@ -19,33 +19,34 @@ A small family app for weekly household chores. Kids tick their chores day by da
 | Parent review | If everything is done, the parent checks and taps Approve. If not, the parent sets the points for each chore (from 0 to its maximum) and can add a note or send the week back to fix. |
 | After approval | The child sees the approved points, the money for the week, the total earned and what is still **to be paid**. The parent taps "Mark paid" after paying. |
 
-## Default chores (from the family's paper cards)
+## Default chores (from the family's paper cards, v6)
 
-1 point = 2 PLN. Each set is worth 21 points (42 PLN) a week. "Tidy up and vacuum your own room" is a basic duty from the rules: it earns no points, but it must be done. If it isn't, the week counts as not fully done and the parent decides the points.
+1 point = 2 PLN. Each set has 7 chores worth 21 points (42 PLN) a week. "As needed" chores (the kitchen trash) are ticked each time; they count as done once ticked at least once that week, and the parent can still adjust the points at review.
 
 ### Set A: Ground floor + plants
 
 | Chore | Details | How often | Points |
 |---|---|---|---|
+| Vacuum the living room | | 1× a week | 1 |
+| Take out the kitchen trash | Mixed, paper, plastic, glass, bio | As needed | 5 |
+| Clean the ground-floor bathroom | Sink, mirror, floor, toilet, empty the bin | 1× a week | 4 |
 | Unload the dishwasher | | Every day | 5 |
-| Vacuum the ground floor | Room, hallway, bathroom, kitchen | 1× a week | 4 |
-| Clean the ground-floor bathroom | Sink, mirror, floor, toilet | 1× a week | 4 |
-| Take out the kitchen trash | Mixed waste and recycling | 2× a week | 5 |
-| Mop the tiled floor | Hallway and kitchen | 1× a week | 2 |
+| Vacuum and mop the tiled floor | Hallway and kitchen | 2× a week | 4 |
 | Water the plants in the whole house | | 1× a week | 1 |
-| Tidy up and vacuum your own room | Basic duty, part of the weekend cleaning | 1× a week | required, 0 |
+| Tidy up your own room | Vacuum, put clothes away in the wardrobe, take dishes back, empty the bin | 1× a week | 1 |
 | **Total** | | | **21** |
 
 ### Set B: 1st and 2nd floor
 
 | Chore | Details | How often | Points |
 |---|---|---|---|
-| Unpack the laundry bag | Onto the table in the walk-in closet | Every day | 4 |
-| Clean the 1st-floor bathroom | Floor, mirror, sinks, toilet, bidet, shower, bin | 1× a week | 7 |
-| Clean the 2nd-floor bathroom | Floor, mirror, bathtub, toilet | 1× a week | 4 |
-| Vacuum the 1st floor | Hallway, bathroom, walk-in closet | 1× a week | 3 |
+| Vacuum the 1st floor | Hallway, bathroom, walk-in closet | 1× a week | 2 |
 | Vacuum the 2nd floor | Hallway, bathroom, parents' bedroom | 1× a week | 3 |
-| Tidy up and vacuum your own room | Basic duty, part of the weekend cleaning | 1× a week | required, 0 |
+| Clean the 1st-floor bathroom | Floor, mirror, sinks, toilet, bidet, shower, empty the bin | 1× a week | 6 |
+| Clean the 2nd-floor bathroom | Floor, mirror, bathtub, toilet, empty the bin | 1× a week | 4 |
+| Unpack the laundry bag | Onto the table in the walk-in closet | Every day | 4 |
+| Take out the recycling from the 1st floor | | 1× a week | 1 |
+| Tidy up your own room | Vacuum, put clothes away in the wardrobe, take dishes back, empty the bin | 1× a week | 1 |
 | **Total** | | | **21** |
 
 These defaults live in [`src/domain/defaults.ts`](src/domain/defaults.ts) and are copied into the family's settings on first start. After that, change them in the app. More sets (for example a separate list for a younger child) can be added in Settings; by default every child keeps the same set every week.

@@ -50,12 +50,16 @@ export function recordId(weekId: string, childId: string) {
   return `${weekId}_${childId}`;
 }
 
+/** `timesPerWeek` value for chores done "as needed" (e.g. the trash): ticked each time, done once ticked at least once. */
+export const AS_NEEDED = 0;
+
 /** Times a task must be ticked to count as fully done (never more than 7). */
 export function required(task: Task): number {
   return Math.max(1, Math.min(7, Math.round(task.timesPerWeek)));
 }
 
 export function frequencyLabel(task: Task): string {
+  if (task.timesPerWeek === AS_NEEDED) return 'As needed';
   const n = required(task);
   return n === 7 ? 'Every day' : `${n}× a week`;
 }

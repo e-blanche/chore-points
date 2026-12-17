@@ -6,6 +6,7 @@ import {
   autoPoints,
   canSubmit,
   canTickDay,
+  frequencyLabel,
   childTotals,
   maxPoints,
   setIdFor,
@@ -66,26 +67,34 @@ describe('sets', () => {
 describe('scoring', () => {
   const week = (checks: Record<string, boolean[]>) => ({ checks });
   const all = [true, true, true, true, true, true, true];
+  const one = [true, false, false, false, false, false, false];
   it('gives points only for fully completed tasks', () => {
     const rec = week({
       'a-dishwasher': [true, true, true, true, true, true, false], // 6/7: no points
-      'a-trash': [true, false, false, true, false, false, false], // 2/2: 5
-      'a-plants': [false, false, true, false, false, false, false], // 1/1: 1
+      'a-mop': one, // 1/2: no points
+      'a-trash': [false, false, true, false, false, false, false], // as needed, ticked: 5
+      'a-plants': one, // 1
+      'a-room': one, // 1
     });
-    expect(autoPoints(rec, setA.tasks)).toBe(6);
+    expect(autoPoints(rec, setA.tasks)).toBe(7);
     expect(allComplete(rec, setA.tasks)).toBe(false);
   });
-  it('needs the own-room duty too, but it gives no points', () => {
+  it('counts the own room like any other chore (1 point)', () => {
     const checks: Record<string, boolean[]> = {};
     setA.tasks.filter((t) => t.id !== 'a-room').forEach((t) => (checks[t.id] = all));
-    expect(autoPoints(week(checks), setA.tasks)).toBe(21);
-    expect(allComplete(week(checks), setA.tasks)).toBe(false); // room not done -> parent decides
+    expect(autoPoints(week(checks), setA.tasks)).toBe(20);
+    expect(allComplete(week(checks), setA.tasks)).toBe(false);
   });
   it('gives the maximum when everything is done', () => {
     const checks: Record<string, boolean[]> = {};
     setA.tasks.forEach((t) => (checks[t.id] = all));
     expect(autoPoints(week(checks), setA.tasks)).toBe(21);
     expect(allComplete(week(checks), setA.tasks)).toBe(true);
+  });
+  it('labels frequencies like the cards', () => {
+    expect(setA.tasks.map(frequencyLabel)).toEqual([
+      '1× a week', 'As needed', '1× a week', 'Every day', '2× a week', '1× a week', '1× a week',
+    ]);
   });
 });
 
@@ -118,13 +127,20 @@ describe('totals', () => {
 });
 
 describe('migration', () => {
-  it('adds the own-room duty to settings saved by v1, once', () => {
-    const s = defaultSettings({ childNames: ['a', 'b'], parentPinHash: '', anchorWeekId: '2026-12-14' });
-    const v1 = { ...s, schemaVersion: 1, sets: s.sets.map((x) => ({ ...x, tasks: x.tasks.filter((t) => !t.id.endsWith('-room')) })) };
-    const v2 = migrateSettings(v1)!;
-    expect(v2.schemaVersion).toBe(SCHEMA_VERSION);
-    expect(v2.sets.map((x) => x.tasks.filter((t) => t.id.endsWith('-room')).length)).toEqual([1, 1]);
-    expect(maxPoints(v2.sets[0].tasks)).toBe(21);
-    expect(migrateSettings(v2)).toBeNull();
+  it('gives older families the v6 chores, once, and keeps the rest', () => {
+    const s = defaultSettings({ childNames: ['a', 'b'], parentPinHash: 'x', anchorWeekId: '2026-12-14' });
+    const old = {
+      ...s,
+      schemaVersion: 2,
+      moneyPerPoint: 3,
+      sets: s.sets.map((x) => ({ ...x, tasks: [{ id: 'old', name: 'Old chore', points: 21, timesPerWeek: 1 }] })),
+    };
+    const v3 = migrateSettings(old)!;
+    expect(v3.schemaVersion).toBe(SCHEMA_VERSION);
+    expect(v3.sets.map((x) => x.tasks.length)).toEqual([7, 7]);
+    expect(v3.sets.map((x) => maxPoints(x.tasks))).toEqual([21, 21]);
+    expect(v3.moneyPerPoint).toBe(3);
+    expect(v3.children).toEqual(s.children);
+    expect(migrateSettings(v3)).toBeNull();
   });
 });
