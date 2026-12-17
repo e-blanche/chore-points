@@ -94,9 +94,14 @@ export function Review({ familyId, settings, rec, child, onClose }: Props) {
                 <div>
                   <div className="task-name">{t.name}</div>
                   <div className="task-meta">
-                    Done {done} of {need} · max {t.points} pts
+                    Done {done} of {need} · {t.points === 0 ? 'required, no points' : `max ${t.points} pts`}
                   </div>
                 </div>
+                {t.points === 0 ? (
+                  <span className={`badge ${done >= need ? 'approved' : 'submitted'}`}>
+                    {done >= need ? 'Done' : 'Not done'}
+                  </span>
+                ) : (
                 <div className="stepper">
                   <button className="icon-btn" onClick={() => change(value - 1)} aria-label={`Less for ${t.name}`}>
                     −
@@ -106,6 +111,7 @@ export function Review({ familyId, settings, rec, child, onClose }: Props) {
                     +
                   </button>
                 </div>
+                )}
               </div>
               <div className="mini-days">
                 {DAY_LABELS.map((d, i) => (

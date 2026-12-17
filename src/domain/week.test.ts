@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultSettings, DEFAULT_SETS } from './defaults';
+import { defaultSettings, DEFAULT_SETS, migrateSettings, SCHEMA_VERSION } from './defaults';
 import {
   addWeeks,
   allComplete,
@@ -75,6 +75,12 @@ describe('scoring', () => {
     expect(autoPoints(rec, setA.tasks)).toBe(6);
     expect(allComplete(rec, setA.tasks)).toBe(false);
   });
+  it('needs the own-room duty too, but it gives no points', () => {
+    const checks: Record<string, boolean[]> = {};
+    setA.tasks.filter((t) => t.id !== 'a-room').forEach((t) => (checks[t.id] = all));
+    expect(autoPoints(week(checks), setA.tasks)).toBe(21);
+    expect(allComplete(week(checks), setA.tasks)).toBe(false); // room not done -> parent decides
+  });
   it('gives the maximum when everything is done', () => {
     const checks: Record<string, boolean[]> = {};
     setA.tasks.forEach((t) => (checks[t.id] = all));
@@ -108,5 +114,17 @@ describe('totals', () => {
       { ...base, id: '3', weekId: '2026-12-14', status: 'submitted' },
     ];
     expect(childTotals(recs, 'c1')).toEqual({ points: 36, money: 72, owed: 30, weeks: 2 });
+  });
+});
+
+describe('migration', () => {
+  it('adds the own-room duty to settings saved by v1, once', () => {
+    const s = defaultSettings({ childNames: ['a', 'b'], parentPinHash: '', anchorWeekId: '2026-12-14' });
+    const v1 = { ...s, schemaVersion: 1, sets: s.sets.map((x) => ({ ...x, tasks: x.tasks.filter((t) => !t.id.endsWith('-room')) })) };
+    const v2 = migrateSettings(v1)!;
+    expect(v2.schemaVersion).toBe(SCHEMA_VERSION);
+    expect(v2.sets.map((x) => x.tasks.filter((t) => t.id.endsWith('-room')).length)).toEqual([1, 1]);
+    expect(maxPoints(v2.sets[0].tasks)).toBe(21);
+    expect(migrateSettings(v2)).toBeNull();
   });
 });

@@ -38,7 +38,7 @@ export interface Rotation {
 
 export interface Settings {
   /** Bumped when the stored shape changes. */
-  schemaVersion: 1;
+  schemaVersion: number;
   familyName: string;
   currency: string;
   /** Money for one point, e.g. 2 (PLN). */

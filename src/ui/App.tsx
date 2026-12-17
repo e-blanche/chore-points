@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { store, type Session } from '../data';
-import { DEFAULT_SETS, defaultSettings } from '../domain/defaults';
+import { DEFAULT_SETS, defaultSettings, migrateSettings } from '../domain/defaults';
 import type { Settings, WeekRecord } from '../domain/types';
 import { hashPin, weekIdOf } from '../domain/week';
 import { PinPrompt, useNow } from './common';
@@ -27,7 +27,12 @@ export function App() {
   useEffect(() => {
     if (!session) return;
     setSettings(undefined);
-    const off1 = store.onSettings(session.familyId, setSettings);
+    const familyId = session.familyId;
+    const off1 = store.onSettings(familyId, (s) => {
+      const migrated = s && migrateSettings(s);
+      if (migrated) void store.saveSettings(familyId, migrated); // the listener then delivers the new version
+      else setSettings(s);
+    });
     const off2 = store.onWeeks(session.familyId, setWeeks);
     return () => {
       off1();

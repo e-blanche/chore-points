@@ -21,7 +21,7 @@ A small family app for weekly household chores. Kids tick their chores day by da
 
 ## Default chores (from the family's paper cards)
 
-1 point = 2 PLN. Each set is worth 21 points (42 PLN) a week.
+1 point = 2 PLN. Each set is worth 21 points (42 PLN) a week. "Tidy up and vacuum your own room" is a basic duty from the rules: it earns no points, but it must be done. If it isn't, the week counts as not fully done and the parent decides the points.
 
 ### Set A: Ground floor + plants
 
@@ -33,6 +33,7 @@ A small family app for weekly household chores. Kids tick their chores day by da
 | Take out the kitchen trash | Mixed waste and recycling | 2× a week | 5 |
 | Mop the tiled floor | Hallway and kitchen | 1× a week | 2 |
 | Water the plants in the whole house | | 1× a week | 1 |
+| Tidy up and vacuum your own room | Basic duty, part of the weekend cleaning | 1× a week | required, 0 |
 | **Total** | | | **21** |
 
 ### Set B: 1st and 2nd floor
@@ -44,6 +45,7 @@ A small family app for weekly household chores. Kids tick their chores day by da
 | Clean the 2nd-floor bathroom | Floor, mirror, bathtub, toilet | 1× a week | 4 |
 | Vacuum the 1st floor | Hallway, bathroom, walk-in closet | 1× a week | 3 |
 | Vacuum the 2nd floor | Hallway, bathroom, parents' bedroom | 1× a week | 3 |
+| Tidy up and vacuum your own room | Basic duty, part of the weekend cleaning | 1× a week | required, 0 |
 | **Total** | | | **21** |
 
 These defaults live in [`src/domain/defaults.ts`](src/domain/defaults.ts) and are copied into the family's settings on first start. After that, change them in the app. More sets (for example a separate list for a younger child) can be added in Settings; by default every child keeps the same set every week.
