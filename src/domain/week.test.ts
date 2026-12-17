@@ -37,18 +37,21 @@ describe('weeks', () => {
   });
 });
 
-describe('rotation', () => {
-  const s = defaultSettings({ childNames: ['Kid 1', 'Kid 2'], parentPinHash: '', anchorWeekId: '2026-12-14' });
-  it('swaps A and B every week', () => {
+describe('sets', () => {
+  const fixed = defaultSettings({ childNames: ['Kid 1', 'Kid 2'], parentPinHash: '', anchorWeekId: '2026-12-14' });
+  it('are permanent by default', () => {
+    for (const w of ['2026-12-14', '2026-12-21', '2026-12-28', '2027-03-01']) {
+      expect(setIdFor(fixed, 'c1', w)).toBe('A');
+      expect(setIdFor(fixed, 'c2', w)).toBe('B');
+    }
+  });
+  const s = { ...fixed, rotation: { ...fixed.rotation, enabled: true } };
+  it('swap A and B every week when swapping is turned on', () => {
     expect(setIdFor(s, 'c1', '2026-12-14')).toBe('A');
     expect(setIdFor(s, 'c2', '2026-12-14')).toBe('B');
     expect(setIdFor(s, 'c1', '2026-12-21')).toBe('B');
     expect(setIdFor(s, 'c2', '2026-12-21')).toBe('A');
     expect(setIdFor(s, 'c1', '2026-12-07')).toBe('B');
-  });
-  it('keeps the set when rotation is off', () => {
-    const off = { ...s, rotation: { ...s.rotation, enabled: false } };
-    expect(setIdFor(off, 'c1', '2026-12-21')).toBe('A');
   });
   it('does not rotate a child with a set outside the rotation', () => {
     const withSolo = {

@@ -112,6 +112,6 @@ export function defaultSettings(
     parentPinHash: opts.parentPinHash,
     children,
     sets: structuredClone(DEFAULT_SETS),
-    rotation: { enabled: true, anchorWeekId: opts.anchorWeekId, anchorAssignment },
+    rotation: { enabled: false, anchorWeekId: opts.anchorWeekId, anchorAssignment },
   };
 }

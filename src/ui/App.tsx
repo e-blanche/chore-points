@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { store, type Session } from '../data';
-import { defaultSettings } from '../domain/defaults';
+import { DEFAULT_SETS, defaultSettings } from '../domain/defaults';
 import type { Settings, WeekRecord } from '../domain/types';
 import { hashPin, weekIdOf } from '../domain/week';
 import { PinPrompt, useNow } from './common';
@@ -200,20 +200,33 @@ function SetupScreen({ familyId, onDone }: { familyId: string; onDone: () => voi
       <h1 className="logo">Set up your family</h1>
       <p className="sub">You can change everything later in Parent → Settings, including chores, points and money.</p>
       <div className="card">
-        {names.map((n, i) => (
-          <label key={i} className="field">
-            <span>Child {i + 1}</span>
-            <input value={n} onChange={(e) => setNames(names.map((x, j) => (j === i ? e.target.value : x)))} />
-          </label>
-        ))}
-        <label className="field">
-          <span>Who has Set A (ground floor + plants) this week?</span>
-          <select value={firstA} onChange={(e) => setFirstA(Number(e.target.value))}>
-            <option value={0}>{names[0] || 'Child 1'}</option>
-            <option value={1}>{names[1] || 'Child 2'}</option>
-          </select>
-        </label>
-        <p className="hint">The sets swap every Monday.</p>
+        {names.map((n, i) => {
+          const mySet = i === firstA ? 0 : 1;
+          return (
+            <div key={i} className="setup-child">
+              <label className="field">
+                <span>Child {i + 1}: your name</span>
+                <input value={n} onChange={(e) => setNames(names.map((x, j) => (j === i ? e.target.value : x)))} />
+              </label>
+              <div className="set-choice" role="radiogroup" aria-label={`Set for child ${i + 1}`}>
+                {DEFAULT_SETS.slice(0, 2).map((s, k) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={mySet === k}
+                    className={`set-option ${mySet === k ? 'chosen' : ''}`}
+                    onClick={() => setFirstA(k === 0 ? i : 1 - i)}
+                  >
+                    <b>{s.name}</b>
+                    <span>{s.subtitle}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+        <p className="hint">Each of you keeps your set every week. A parent can change it later in Settings.</p>
         <label className="field">
           <span>Parent PIN (to open the parent screens)</span>
           <input type="password" inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} />

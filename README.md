@@ -12,7 +12,7 @@ A small family app for weekly household chores. Kids tick their chores day by da
 | | |
 |---|---|
 | Week | Monday to Sunday. Each child has one set of chores per week. |
-| Rotation | Sets marked "in rotation" swap between the children every Monday (Set A ↔ Set B). |
+| Sets | On first start each child enters their name and picks a set (A or B). **The set stays theirs every week.** A parent can change it in Settings, or turn on weekly swapping there. |
 | Ticking | A child ticks the day a chore was done. Future days can't be ticked. |
 | Points | A chore earns its points only when it's **fully done** for the week: daily chores 7/7, "2× a week" chores 2/2, and so on. The child sees the running total. |
 | Send to parent | Unlocks on **Sunday from 18:00** (configurable). A week that wasn't sent can still be sent later. |
@@ -46,7 +46,7 @@ A small family app for weekly household chores. Kids tick their chores day by da
 | Vacuum the 2nd floor | Hallway, bathroom, parents' bedroom | 1× a week | 3 |
 | **Total** | | | **21** |
 
-These defaults live in [`src/domain/defaults.ts`](src/domain/defaults.ts) and are copied into the family's settings on first start. After that, change them in the app. More sets (for example a separate list for a younger child) can be added in Settings; a set that is not "in rotation" stays with the same child every week.
+These defaults live in [`src/domain/defaults.ts`](src/domain/defaults.ts) and are copied into the family's settings on first start. After that, change them in the app. More sets (for example a separate list for a younger child) can be added in Settings; by default every child keeps the same set every week.
 
 ## Setup (about 15 minutes, once)
 
@@ -78,7 +78,7 @@ These defaults live in [`src/domain/defaults.ts`](src/domain/defaults.ts) and ar
 
 ### 3. Phones
 
-- **Parent (iPhone):** open `https://<your-github-username>.github.io/<repo-name>/` in Safari → Share → **Add to Home Screen**. Open it, tap "First time? Create a family account", choose an email and password, then enter the children's names and the parent PIN.
+- **Parent (iPhone):** open `https://<your-github-username>.github.io/<repo-name>/` in Safari → Share → **Add to Home Screen**. Open it, tap "First time? Create a family account", choose an email and password. Then the kids type their names and each picks Set A or Set B (it stays theirs), and you set the parent PIN.
 - **Kids (Android):** on each phone open `https://github.com/<owner>/<repo-name>/releases/latest/download/chore-points.apk`, download it and allow installing from the browser when asked. Sign in with the **same family account**, then tap the child's name. (If the repository is private, download the APK on a computer while signed in to GitHub and copy it to the phones.)
 - To update the app on Android later, install the newer APK from the same link over the old one; data is kept.
 

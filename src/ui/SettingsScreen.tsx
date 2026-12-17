@@ -145,7 +145,7 @@ export function SettingsScreen({ familyId, settings, now }: Props) {
             </button>
           </div>
         ))}
-        <p className="hint">The set chosen here is for this week; next weeks follow the rotation.</p>
+        <p className="hint">Each child keeps this set every week (unless swapping is turned on below).</p>
         <button
           className="btn ghost small"
           onClick={() => {
@@ -164,7 +164,7 @@ export function SettingsScreen({ familyId, settings, now }: Props) {
             checked={draft.rotation.enabled}
             onChange={(e) => update((d) => void (d.rotation.enabled = e.target.checked))}
           />
-          Swap sets every week (sets marked "in rotation")
+          Swap sets every week (off = each child keeps their set)
         </label>
       </section>
 
