@@ -84,9 +84,10 @@ describe('scoring', () => {
     expect(autoPoints(week({ 'a-dishwasher': [true, false, true, true, false, true, true] }), [dw])).toBe(5);
     expect(autoPoints(week({ 'a-dishwasher': [true, false, true, true, false, false, true] }), [dw])).toBe(0);
   });
-  it('keeps the laundry at every day', () => {
+  it('gives full laundry points from 5 days too', () => {
     const lb = setB.tasks.find((t) => t.id === 'b-laundry')!;
-    expect(autoPoints(week({ 'b-laundry': [true, true, true, true, true, true, false] }), [lb])).toBe(0);
+    expect(autoPoints(week({ 'b-laundry': [true, true, false, true, true, true, false] }), [lb])).toBe(4);
+    expect(autoPoints(week({ 'b-laundry': [true, true, false, true, false, true, false] }), [lb])).toBe(0);
   });
   it('counts the own room like any other chore (1 point)', () => {
     const checks: Record<string, boolean[]> = {};
@@ -158,9 +159,11 @@ describe('migration', () => {
     const v3 = structuredClone(s);
     v3.schemaVersion = 3;
     delete v3.sets[0].tasks.find((t) => t.id === 'a-dishwasher')!.fullPointsAt;
+    delete v3.sets[1].tasks.find((t) => t.id === 'b-laundry')!.fullPointsAt;
     v3.sets[0].tasks[0].points = 9; // a parent's own change
     const v4 = migrateSettings(v3)!;
     expect(v4.sets[0].tasks.find((t) => t.id === 'a-dishwasher')?.fullPointsAt).toBe(5);
     expect(v4.sets[0].tasks[0].points).toBe(9);
+    expect(v4.sets[1].tasks.find((t) => t.id === 'b-laundry')?.fullPointsAt).toBe(5);
   });
 });

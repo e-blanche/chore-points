@@ -89,6 +89,7 @@ export const DEFAULT_SETS: ChoreSet[] = [
         details: 'Onto the table in the walk-in closet',
         points: 4,
         timesPerWeek: 7,
+        fullPointsAt: 5,
       },
       { id: 'b-trash', name: 'Take out the recycling from the 1st floor', points: 1, timesPerWeek: 1 },
       ownRoom('b-room'),
@@ -124,7 +125,7 @@ export function defaultSettings(
   };
 }
 
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 /**
  * Brings settings saved by an older version up to date. Returns null when nothing changed.
@@ -132,6 +133,7 @@ export const SCHEMA_VERSION = 4;
  * Earlier versions only had the v2 cards, so their task lists are replaced; set names,
  * children, money and everything else stay as they are.
  * v4: the dishwasher earns full points from 5 days (if the parent hasn't set it already).
+ * v5: the same for unpacking the laundry.
  */
 export function migrateSettings(s: Settings): Settings | null {
   if ((s.schemaVersion ?? 1) >= SCHEMA_VERSION) return null;
@@ -143,12 +145,14 @@ export function migrateSettings(s: Settings): Settings | null {
       if (set) set.tasks = structuredClone(def.tasks);
     }
   }
-  if (from < 4) {
+  const fiveDays = (taskId: string) => {
     for (const set of next.sets) {
-      const dw = set.tasks.find((t) => t.id === 'a-dishwasher');
-      if (dw && dw.timesPerWeek === 7 && dw.fullPointsAt === undefined) dw.fullPointsAt = 5;
+      const t = set.tasks.find((x) => x.id === taskId);
+      if (t && t.timesPerWeek === 7 && t.fullPointsAt === undefined) t.fullPointsAt = 5;
     }
-  }
+  };
+  if (from < 4) fiveDays('a-dishwasher');
+  if (from < 5) fiveDays('b-laundry');
   next.schemaVersion = SCHEMA_VERSION;
   return next;
 }
