@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Chore Points</string>
+    <string name="title_activity_main">Chore Points</string>
+    <string name="package_name">app.chorepoints.family</string>
+    <string name="custom_url_scheme">app.chorepoints.family</string>
+</resources>

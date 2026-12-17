@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest';
+import { defaultSettings, DEFAULT_SETS } from './defaults';
+import {
+  addWeeks,
+  allComplete,
+  autoPoints,
+  canSubmit,
+  canTickDay,
+  childTotals,
+  maxPoints,
+  setIdFor,
+  weekIdOf,
+  weeksBetween,
+} from './week';
+import type { WeekRecord } from './types';
+
+const [setA, setB] = DEFAULT_SETS;
+
+describe('default sets', () => {
+  it('match the paper cards: 21 points each', () => {
+    expect(maxPoints(setA.tasks)).toBe(21);
+    expect(maxPoints(setB.tasks)).toBe(21);
+  });
+});
+
+describe('weeks', () => {
+  it('uses Monday as the week id', () => {
+    expect(weekIdOf(new Date(2026, 11, 17))).toBe('2026-12-14'); // Thursday
+    expect(weekIdOf(new Date(2026, 11, 14))).toBe('2026-12-14'); // Monday
+    expect(weekIdOf(new Date(2026, 11, 20, 23, 59))).toBe('2026-12-14'); // Sunday night
+    expect(weekIdOf(new Date(2026, 11, 21))).toBe('2026-12-21');
+  });
+  it('counts weeks across a year boundary and DST', () => {
+    expect(weeksBetween('2026-12-28', addWeeks('2026-12-28', 1))).toBe(1);
+    expect(weeksBetween('2026-03-23', '2026-03-30')).toBe(1);
+    expect(weeksBetween('2026-12-14', '2026-11-30')).toBe(-2);
+  });
+});
+
+describe('rotation', () => {
+  const s = defaultSettings({ childNames: ['Kid 1', 'Kid 2'], parentPinHash: '', anchorWeekId: '2026-12-14' });
+  it('swaps A and B every week', () => {
+    expect(setIdFor(s, 'c1', '2026-12-14')).toBe('A');
+    expect(setIdFor(s, 'c2', '2026-12-14')).toBe('B');
+    expect(setIdFor(s, 'c1', '2026-12-21')).toBe('B');
+    expect(setIdFor(s, 'c2', '2026-12-21')).toBe('A');
+    expect(setIdFor(s, 'c1', '2026-12-07')).toBe('B');
+  });
+  it('keeps the set when rotation is off', () => {
+    const off = { ...s, rotation: { ...s.rotation, enabled: false } };
+    expect(setIdFor(off, 'c1', '2026-12-21')).toBe('A');
+  });
+  it('does not rotate a child with a set outside the rotation', () => {
+    const withSolo = {
+      ...s,
+      sets: [...s.sets, { id: 'C', name: 'Set C', inRotation: false, tasks: [] }],
+      rotation: { ...s.rotation, anchorAssignment: { ...s.rotation.anchorAssignment, c3: 'C' } },
+    };
+    expect(setIdFor(withSolo, 'c3', '2026-12-21')).toBe('C');
+  });
+});
+
+describe('scoring', () => {
+  const week = (checks: Record<string, boolean[]>) => ({ checks });
+  const all = [true, true, true, true, true, true, true];
+  it('gives points only for fully completed tasks', () => {
+    const rec = week({
+      'a-dishwasher': [true, true, true, true, true, true, false], // 6/7: no points
+      'a-trash': [true, false, false, true, false, false, false], // 2/2: 5
+      'a-plants': [false, false, true, false, false, false, false], // 1/1: 1
+    });
+    expect(autoPoints(rec, setA.tasks)).toBe(6);
+    expect(allComplete(rec, setA.tasks)).toBe(false);
+  });
+  it('gives the maximum when everything is done', () => {
+    const checks: Record<string, boolean[]> = {};
+    setA.tasks.forEach((t) => (checks[t.id] = all));
+    expect(autoPoints(week(checks), setA.tasks)).toBe(21);
+    expect(allComplete(week(checks), setA.tasks)).toBe(true);
+  });
+});
+
+describe('send to parent', () => {
+  it('opens on Sunday from the set hour', () => {
+    expect(canSubmit('2026-12-14', new Date(2026, 11, 20, 17, 59), 18)).toBe(false);
+    expect(canSubmit('2026-12-14', new Date(2026, 11, 20, 18, 0), 18)).toBe(true);
+    expect(canSubmit('2026-12-14', new Date(2026, 11, 19, 21, 0), 18)).toBe(false);
+  });
+  it('stays open for a past week that was not sent', () => {
+    expect(canSubmit('2026-12-07', new Date(2026, 11, 15, 9), 18)).toBe(true);
+  });
+  it('does not allow ticking future days', () => {
+    const thu = new Date(2026, 11, 17, 10);
+    expect(canTickDay('2026-12-14', 3, thu)).toBe(true);
+    expect(canTickDay('2026-12-14', 4, thu)).toBe(false);
+  });
+});
+
+describe('totals', () => {
+  it('sums approved weeks and what is still owed', () => {
+    const base = { setId: 'A', checks: {}, childId: 'c1' };
+    const recs: WeekRecord[] = [
+      { ...base, id: '1', weekId: '2026-12-07', status: 'approved', approvedPoints: 21, approvedMoney: 42, paid: true },
+      { ...base, id: '2', weekId: '2026-11-30', status: 'approved', approvedPoints: 15, approvedMoney: 30 },
+      { ...base, id: '3', weekId: '2026-12-14', status: 'submitted' },
+    ];
+    expect(childTotals(recs, 'c1')).toEqual({ points: 36, money: 72, owed: 30, weeks: 2 });
+  });
+});

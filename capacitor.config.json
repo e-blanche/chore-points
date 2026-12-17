@@ -1,0 +1,6 @@
+{
+  "appId": "app.chorepoints.family",
+  "appName": "Chore Points",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#f6f5fb" }
+}
