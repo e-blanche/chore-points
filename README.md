@@ -61,20 +61,9 @@ These defaults live in [`src/domain/defaults.ts`](src/domain/defaults.ts) and ar
 
 ### 2. GitHub settings
 
-1. **Settings → Secrets and variables → Actions → Variables tab → New repository variable**, add each value from `firebaseConfig`:
-
-   | Variable | From `firebaseConfig` |
-   |---|---|
-   | `VITE_FIREBASE_API_KEY` | `apiKey` |
-   | `VITE_FIREBASE_AUTH_DOMAIN` | `authDomain` |
-   | `VITE_FIREBASE_PROJECT_ID` | `projectId` |
-   | `VITE_FIREBASE_STORAGE_BUCKET` | `storageBucket` |
-   | `VITE_FIREBASE_MESSAGING_SENDER_ID` | `messagingSenderId` |
-   | `VITE_FIREBASE_APP_ID` | `appId` |
-
-   These values are not secret: Firebase web keys are meant to be in the app, and the security rules protect the data.
+1. Put the values from `firebaseConfig` into [`.env.production`](.env.production) (they are not secret: Firebase web keys ship inside the app, and the security rules protect the data). This repository already has its family's values.
 2. **Settings → Pages → Source: GitHub Actions.** (On a free GitHub plan, Pages needs a public repository.)
-3. **Actions → run both workflows** ("Web app" and "Android app") with "Run workflow", or push any change.
+3. Push a change, or in **Actions** run both workflows ("Web app" and "Android app") with "Run workflow".
 
 ### 3. Phones
 
@@ -93,7 +82,7 @@ npm test         # rules: scoring, rotation, Sunday unlock, totals
 npm run build
 ```
 
-To use Firebase locally, copy `.env.example` to `.env.local` and fill it in.
+`npm run dev` uses the Firebase project from `.env.production` only for builds; for a local dev server against Firebase, copy `.env.example` to `.env.local` and fill it in.
 
 Android (needs Android Studio / Android SDK): `npm run android:sync`, then open the `android` folder in Android Studio.
 
