@@ -149,6 +149,7 @@ h3 { font-size: 1rem; margin-top: 20px; }
 .avatar { width: 44px; height: 44px; border-radius: 50%; background: rgb(255 255 255 / 0.25); display: grid; place-items: center; }
 
 .auth-form { display: grid; gap: 10px; width: 100%; max-width: 340px; }
+.account-form { display: grid; gap: 10px; }
 
 /* Modal */
 .modal-backdrop { position: fixed; inset: 0; background: rgb(0 0 0 / 0.4); display: flex; align-items: flex-end; justify-content: center; z-index: 10; }

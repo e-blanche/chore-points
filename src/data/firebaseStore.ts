@@ -2,11 +2,15 @@ import { initializeApp } from 'firebase/app';
 import {
   browserLocalPersistence,
   createUserWithEmailAndPassword,
+  EmailAuthProvider,
   indexedDBLocalPersistence,
   initializeAuth,
   onAuthStateChanged,
+  reauthenticateWithCredential,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
+  updatePassword,
 } from 'firebase/auth';
 import {
   collection,
@@ -58,6 +62,16 @@ export function createFirebaseStore(config: FirebaseConfig): Store {
       await createUserWithEmailAndPassword(auth, email.trim(), password);
     },
     signOut: () => signOut(auth),
+    async sendPasswordReset(email) {
+      await sendPasswordResetEmail(auth, email.trim());
+    },
+    async changePassword(currentPassword, newPassword) {
+      const user = auth.currentUser;
+      if (!user?.email) throw new Error('Not signed in');
+      // Firebase only changes the password right after a sign-in, so confirm the current one first.
+      await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, currentPassword));
+      await updatePassword(user, newPassword);
+    },
     onSettings: (familyId, cb) =>
       onSnapshot(familyDoc(familyId), (snap) => cb(snap.exists() ? ((snap.data().settings as Settings) ?? null) : null)),
     async saveSettings(familyId, settings) {

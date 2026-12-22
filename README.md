@@ -74,6 +74,8 @@ These defaults live in [`src/domain/defaults.ts`](src/domain/defaults.ts) and ar
 - **Kids (Android):** on each phone open `https://github.com/<owner>/<repo-name>/releases/latest/download/chore-points.apk`, download it and allow installing from the browser when asked. Sign in with the **same family account**, then tap the child's name. (If the repository is private, download the APK on a computer while signed in to GitHub and copy it to the phones.)
 - To update the app on Android later, install the newer APK from the same link over the old one; data is kept.
 
+**Forgot the password?** Tap "Forgot password?" on the sign-in screen to get a reset link by email. Parent → Settings → Family account shows which email the account uses and lets you change the password. After a change, sign in again on the other phones.
+
 The parent screens are behind the PIN. The kids' phones stay on their own profile; "Switch" goes back to the profile list.
 
 ## Development

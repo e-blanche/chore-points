@@ -13,6 +13,9 @@ export interface Store {
   signIn(email: string, password: string): Promise<void>;
   signUp(email: string, password: string): Promise<void>;
   signOut(): Promise<void>;
+  /** Emails a link for choosing a new password. */
+  sendPasswordReset(email: string): Promise<void>;
+  changePassword(currentPassword: string, newPassword: string): Promise<void>;
   /** Calls back with null while there are no settings yet (new family). */
   onSettings(familyId: string, cb: (s: Settings | null) => void): () => void;
   saveSettings(familyId: string, s: Settings): Promise<void>;

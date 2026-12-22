@@ -20,13 +20,14 @@ import { TaskGrid } from './TaskGrid';
 
 interface Props {
   familyId: string;
+  accountEmail?: string;
   settings: Settings;
   weeks: WeekRecord[];
   now: Date;
   onSwitchProfile: () => void;
 }
 
-export function ParentHome({ familyId, settings, weeks, now, onSwitchProfile }: Props) {
+export function ParentHome({ familyId, accountEmail, settings, weeks, now, onSwitchProfile }: Props) {
   const [tab, setTab] = useState<'overview' | 'history' | 'settings'>('overview');
   const [reviewId, setReviewId] = useState<string | null>(null);
   const [viewChild, setViewChild] = useState<string | null>(null);
@@ -206,7 +207,7 @@ export function ParentHome({ familyId, settings, weeks, now, onSwitchProfile }: 
         </section>
       )}
 
-      {tab === 'settings' && <SettingsScreen familyId={familyId} settings={settings} now={now} />}
+      {tab === 'settings' && <SettingsScreen familyId={familyId} accountEmail={accountEmail} settings={settings} now={now} />}
 
       {viewed && (
         <Modal title={`${viewed.name} · this week`} onClose={() => setViewChild(null)}>

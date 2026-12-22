@@ -3,16 +3,18 @@ import { store } from '../data';
 import { CHILD_COLORS } from '../domain/defaults';
 import type { ChoreSet, Settings, Task } from '../domain/types';
 import { AS_NEEDED, formatMoney, hashPin, timesLabel, maxPoints, newId, setIdFor, weekIdOf } from '../domain/week';
+import { AccountCard } from './AccountCard';
 
 interface Props {
   familyId: string;
+  accountEmail?: string;
   settings: Settings;
   now: Date;
 }
 
 const FREQUENCIES = [AS_NEEDED, 1, 2, 3, 4, 5, 6, 7];
 
-export function SettingsScreen({ familyId, settings, now }: Props) {
+export function SettingsScreen({ familyId, accountEmail, settings, now }: Props) {
   const currentWeek = weekIdOf(now);
   const initialAssignment = useMemo(
     () => Object.fromEntries(settings.children.map((c) => [c.id, setIdFor(settings, c.id, currentWeek) ?? ''])),
@@ -327,6 +329,8 @@ export function SettingsScreen({ familyId, settings, now }: Props) {
         </button>
         <p className="hint">Changes to tasks apply to weeks that haven't been sent yet.</p>
       </div>
+
+      {store.mode === 'firebase' && accountEmail && <AccountCard email={accountEmail} />}
 
       <section className="card">
         <h3>This device</h3>

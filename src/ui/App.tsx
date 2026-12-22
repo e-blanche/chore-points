@@ -3,6 +3,7 @@ import { store, type Session } from '../data';
 import { DEFAULT_SETS, defaultSettings, migrateSettings } from '../domain/defaults';
 import type { Settings, WeekRecord } from '../domain/types';
 import { hashPin, weekIdOf } from '../domain/week';
+import { authErrorText } from './authError';
 import { PinPrompt, useNow } from './common';
 import { ChildHome } from './ChildHome';
 import { ParentHome } from './ParentHome';
@@ -49,6 +50,7 @@ export function App() {
     return (
       <ParentHome
         familyId={session.familyId}
+        accountEmail={session.email}
         settings={settings}
         weeks={weeks}
         now={now}
@@ -102,7 +104,8 @@ export function App() {
 function AuthScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
+  const [mode, setMode] = useState<'signin' | 'signup' | 'reset'>('signin');
+  const [resetSentTo, setResetSentTo] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -118,25 +121,25 @@ function AuthScreen() {
     );
   }
 
+  const switchMode = (m: typeof mode) => {
+    setMode(m);
+    setError('');
+    setResetSentTo('');
+  };
+
   const submit = async () => {
     setBusy(true);
     setError('');
+    setResetSentTo('');
     try {
       if (mode === 'signin') await store.signIn(email, password);
-      else await store.signUp(email, password);
+      else if (mode === 'signup') await store.signUp(email, password);
+      else {
+        await store.sendPasswordReset(email);
+        setResetSentTo(email.trim());
+      }
     } catch (e) {
-      const code = (e as { code?: string }).code ?? '';
-      setError(
-        code.includes('invalid-credential') || code.includes('wrong-password') || code.includes('user-not-found')
-          ? 'Wrong email or password.'
-          : code.includes('email-already-in-use')
-            ? 'This family account already exists. Sign in instead.'
-            : code.includes('weak-password')
-              ? 'Use at least 6 characters for the password.'
-              : code.includes('network')
-                ? 'No internet connection.'
-                : 'Something went wrong. Try again.',
-      );
+      setError(authErrorText(e, mode === 'reset' ? 'There is no family account with this email.' : undefined));
     } finally {
       setBusy(false);
     }
@@ -148,7 +151,9 @@ function AuthScreen() {
       <p className="sub">
         {mode === 'signin'
           ? 'Sign in with the family account. Use the same account on every phone.'
-          : 'Create one family account. You will use it on your phone and on the kids’ phones.'}
+          : mode === 'signup'
+            ? 'Create one family account. You will use it on your phone and on the kids’ phones.'
+            : 'Enter the family email. We will send a link for choosing a new password.'}
       </p>
       <form
         className="auth-form"
@@ -158,20 +163,37 @@ function AuthScreen() {
         }}
       >
         <input type="email" autoComplete="username" placeholder="Family email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <input
-          type="password"
-          autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        {error && <p className="error">{error}</p>}
-        <button className="btn primary block big" disabled={busy || !email || !password}>
-          {mode === 'signin' ? 'Sign in' : 'Create family account'}
+        {mode !== 'reset' && (
+          <input
+            type="password"
+            autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        )}
+        {error && <p className="error" role="alert">{error}</p>}
+        {resetSentTo && (
+          <p className="notice ok" role="status">
+            If {resetSentTo} is the family account, the link is on its way. Check the spam folder too. Then sign in here with
+            the new password.
+          </p>
+        )}
+        <button className="btn primary block big" disabled={busy || !email || (mode !== 'reset' && !password)}>
+          {mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create family account' : 'Send reset link'}
         </button>
       </form>
-      <button className="btn link" onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')}>
-        {mode === 'signin' ? 'First time? Create a family account' : 'Already have an account? Sign in'}
+      {mode === 'signin' && (
+        <button className="btn link" onClick={() => switchMode('reset')}>
+          Forgot password?
+        </button>
+      )}
+      <button className="btn link" onClick={() => switchMode(mode === 'signin' ? 'signup' : 'signin')}>
+        {mode === 'signin'
+          ? 'First time? Create a family account'
+          : mode === 'signup'
+            ? 'Already have an account? Sign in'
+            : 'Back to sign in'}
       </button>
     </div>
   );

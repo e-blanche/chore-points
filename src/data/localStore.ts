@@ -52,6 +52,9 @@ export const localStore: Store = {
   async signOut() {
     save({ ...load(), signedIn: false });
   },
+  // The demo has no account, so there is no password to reset or change.
+  async sendPasswordReset() {},
+  async changePassword() {},
   onSettings: (_f, cb) => watch(() => cb(load().settings)),
   async saveSettings(_f, s) {
     save({ ...load(), settings: s });
