@@ -4,7 +4,7 @@ import { AS_NEEDED } from './week';
 
 /**
  * Default chore sets, as on the family's paper cards (tabele-obowiazkow-v6): 7 chores and
- * 21 points per set. Everything here can be changed in the app (Parent → Settings).
+ * 21 points per set, plus one optional extra job in Set A. Everything here can be changed in the app (Parent → Settings).
  * Task ids are kept stable between versions so ticks already made stay on the right chore.
  */
 const ownRoom = (id: string): Task => ({
@@ -47,6 +47,13 @@ export const DEFAULT_SETS: ChoreSet[] = [
       },
       { id: 'a-plants', name: 'Water the plants in the whole house', points: 1, timesPerWeek: 1 },
       ownRoom('a-room'),
+      {
+        id: 'a-recycling',
+        name: 'Take out the recycling from the 1st floor',
+        points: 1,
+        timesPerWeek: 1,
+        bonus: true,
+      },
     ],
   },
   {
@@ -125,7 +132,7 @@ export function defaultSettings(
   };
 }
 
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 
 /**
  * Brings settings saved by an older version up to date. Returns null when nothing changed.
@@ -134,6 +141,7 @@ export const SCHEMA_VERSION = 5;
  * children, money and everything else stay as they are.
  * v4: the dishwasher earns full points from 5 days (if the parent hasn't set it already).
  * v5: the same for unpacking the laundry.
+ * v6: Set A can also take out the 1st-floor recycling, as an extra job worth the same as in Set B.
  */
 export function migrateSettings(s: Settings): Settings | null {
   if ((s.schemaVersion ?? 1) >= SCHEMA_VERSION) return null;
@@ -153,6 +161,14 @@ export function migrateSettings(s: Settings): Settings | null {
   };
   if (from < 4) fiveDays('a-dishwasher');
   if (from < 5) fiveDays('b-laundry');
+  if (from < 6) {
+    const setA = next.sets.find((x) => x.id === 'A');
+    const original = next.sets.flatMap((x) => x.tasks).find((t) => t.id === 'b-trash');
+    const extra = DEFAULT_SETS[0].tasks.find((t) => t.id === 'a-recycling')!;
+    const job: Task = { ...extra, ...original, id: extra.id, bonus: true };
+    const sameName = (t: Task) => t.name.trim().toLowerCase() === job.name.trim().toLowerCase();
+    if (setA && !setA.tasks.some((t) => t.id === job.id || sameName(t))) setA.tasks.push(job);
+  }
   next.schemaVersion = SCHEMA_VERSION;
   return next;
 }

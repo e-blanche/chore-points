@@ -15,6 +15,7 @@ A small family app for weekly household chores. Kids tick their chores day by da
 | Sets | On first start each child enters their name and picks a set (A or B). **The set stays theirs every week.** A parent can change it in Settings, or turn on weekly swapping there. |
 | Ticking | A child ticks the day a chore was done. Future days can't be ticked. |
 | Points | A chore earns its points only when it's **fully done** for the week: daily chores 7/7, "2× a week" chores 2/2, and so on. The child sees the running total. |
+| Extra jobs | Optional chores marked "Extra job" in Settings. Their points are added on top of the set's maximum (so 22 / 21 is possible), and the week counts as fully done without them. |
 | Send to parent | Unlocks on **Sunday from 18:00** (configurable). A week that wasn't sent can still be sent later. |
 | Parent review | If everything is done, the parent checks and taps Approve. If not, the parent sets the points for each chore (from 0 to its maximum) and can add a note or send the week back to fix. |
 | After approval | The child sees the approved points, the money for the week, the total earned and what is still **to be paid**. The parent taps "Mark paid" after paying. |
@@ -35,6 +36,8 @@ A small family app for weekly household chores. Kids tick their chores day by da
 | Water the plants in the whole house | | 1× a week | 1 |
 | Tidy up your own room | Vacuum, put clothes away in the wardrobe, take dishes back, empty the bin | 1× a week | 1 |
 | **Total** | | | **21** |
+
+Extra job (optional, on top of the 21): take out the recycling from the 1st floor, 1× a week, 1 point. It also stays a regular chore in Set B; each child who ticks it gets the point.
 
 ### Set B: 1st and 2nd floor
 
@@ -106,5 +109,5 @@ android/      Capacitor Android project
 ## Ideas for later
 
 - Push notification to the parent when a week is sent.
-- Bonus jobs agreed with a parent (washing windows, the car…).
+- More bonus jobs agreed with a parent (washing windows, the car…).
 - Daily basic duties without points (making the bed, tidying up).

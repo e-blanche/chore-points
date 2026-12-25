@@ -95,6 +95,7 @@ export function Review({ familyId, settings, rec, child, onClose }: Props) {
                 <div>
                   <div className="task-name">{t.name}</div>
                   <div className="task-meta">
+                    {t.bonus && 'Extra job · '}
                     {t.timesPerWeek === AS_NEEDED ? `Done ${done}× (as needed)` : `Done ${done} of ${need}`} ·{' '}
                     {t.points === 0 ? 'required, no points' : `max ${t.points} pts`}
                   </div>

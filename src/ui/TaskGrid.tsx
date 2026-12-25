@@ -29,6 +29,7 @@ export function TaskGrid({ tasks, rec, weekId, now, color, onToggle }: Props) {
                 <div className="task-name">{task.name}</div>
                 {task.details && <div className="task-details">{task.details}</div>}
                 <div className="task-meta">
+                  {task.bonus && 'Extra job · '}
                   {frequencyLabel(task)} ·{' '}
                   <b>{task.points === 0 ? 'required, no points' : `${task.points} ${task.points === 1 ? 'pt' : 'pts'}`}</b>
                 </div>
