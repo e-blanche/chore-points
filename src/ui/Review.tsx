@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useHoldReload } from '../autoUpdate';
 import { store } from '../data';
 import type { Child, Settings, WeekRecord } from '../domain/types';
 import {
@@ -26,6 +27,7 @@ interface Props {
 
 /** Parent decides the points for one child's week, task by task. */
 export function Review({ familyId, settings, rec, child, onClose }: Props) {
+  useHoldReload();
   const set = setForRecord(settings, child.id, rec.weekId, rec);
   const tasks = rec.tasksSnapshot ?? tasksFor(rec, set);
   const complete = allComplete(rec, tasks);

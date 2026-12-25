@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useHoldReload } from '../autoUpdate';
 import { store, type Session } from '../data';
 import { DEFAULT_SETS, defaultSettings, migrateSettings } from '../domain/defaults';
 import type { Settings, WeekRecord } from '../domain/types';
@@ -100,6 +101,7 @@ export function App() {
 }
 
 function AuthScreen() {
+  useHoldReload();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
@@ -178,6 +180,7 @@ function AuthScreen() {
 }
 
 function SetupScreen({ familyId, onDone }: { familyId: string; onDone: () => void }) {
+  useHoldReload();
   const [names, setNames] = useState(['', '']);
   const [pin, setPin] = useState('');
   const [pin2, setPin2] = useState('');
