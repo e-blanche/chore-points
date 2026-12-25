@@ -267,6 +267,19 @@ export function SettingsScreen({ familyId, settings, now }: Props) {
                     🗑
                   </button>
                 </div>
+                <label className="check">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(t.bonus)}
+                    onChange={(e) =>
+                      updateTask(s.id, t.id, (x) => {
+                        if (e.target.checked) x.bonus = true;
+                        else delete x.bonus;
+                      })
+                    }
+                  />
+                  Extra job (optional, points on top of the maximum)
+                </label>
               </li>
             ))}
           </ul>

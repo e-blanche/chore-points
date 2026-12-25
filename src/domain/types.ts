@@ -10,6 +10,8 @@ export interface Task {
   timesPerWeek: number;
   /** Ticks that already earn full points, if fewer than `timesPerWeek` (e.g. dishwasher: daily, 5 is enough). */
   fullPointsAt?: number;
+  /** Optional extra job: adds its points on top of the set's maximum, and the week is complete without it. */
+  bonus?: boolean;
 }
 
 /** A set of chores (e.g. "Set A"). */

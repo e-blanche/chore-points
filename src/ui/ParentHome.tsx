@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { store } from '../data';
 import type { Settings, WeekRecord } from '../domain/types';
 import {
+  allComplete,
   autoPoints,
   canSubmit,
   childTotals,
@@ -91,7 +92,7 @@ export function ParentHome({ familyId, settings, weeks, now, onSwitchProfile }: 
               {waiting.map((w) => {
                 const c = childById.get(w.childId)!;
                 const max = maxPoints(w.tasksSnapshot ?? []);
-                const full = w.autoPoints === max;
+                const full = allComplete(w, w.tasksSnapshot ?? []);
                 return (
                   <li key={w.id}>
                     <button className="card review-card" style={{ borderLeftColor: c.color }} onClick={() => setReviewId(w.id)}>

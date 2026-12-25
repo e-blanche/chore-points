@@ -84,12 +84,14 @@ export function autoPoints(rec: Pick<WeekRecord, 'checks'> | undefined, tasks: T
   return tasks.reduce((sum, t) => sum + (isTaskComplete(rec, t) ? t.points : 0), 0);
 }
 
+/** Points for the whole set. Extra jobs come on top, so they don't raise the maximum. */
 export function maxPoints(tasks: Task[]): number {
-  return tasks.reduce((sum, t) => sum + t.points, 0);
+  return tasks.reduce((sum, t) => sum + (t.bonus ? 0 : t.points), 0);
 }
 
+/** Every chore of the set is done. Extra jobs are optional. */
 export function allComplete(rec: Pick<WeekRecord, 'checks'> | undefined, tasks: Task[]): boolean {
-  return tasks.every((t) => isTaskComplete(rec, t));
+  return tasks.every((t) => t.bonus || isTaskComplete(rec, t));
 }
 
 /**
