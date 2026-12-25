@@ -75,6 +75,7 @@ These defaults live in [`src/domain/defaults.ts`](src/domain/defaults.ts) and ar
 
 - **Parent (iPhone):** open `https://<your-github-username>.github.io/<repo-name>/` in Safari → Share → **Add to Home Screen**. Open it, tap "First time? Create a family account", choose an email and password. Then the kids type their names and each picks Set A or Set B (it stays theirs), and you set the parent PIN.
 - **Kids (Android):** on each phone open `https://github.com/<owner>/<repo-name>/releases/latest/download/chore-points.apk`, download it and allow installing from the browser when asked. Sign in with the **same family account**, then tap the child's name. (If the repository is private, download the APK on a computer while signed in to GitHub and copy it to the phones.)
+- The web app updates itself: after a new version is published it reloads on its own (not while a parent is in Settings or reviewing a week, so nothing typed is lost).
 - To update the app on Android later, install the newer APK from the same link over the old one; data is kept.
 
 The parent screens are behind the PIN. The kids' phones stay on their own profile; "Switch" goes back to the profile list.

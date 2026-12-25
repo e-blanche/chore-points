@@ -9,6 +9,9 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      injectRegister: false, // registered in src/autoUpdate.ts
+      // Without the plugin's own registration these must be set here, or a new version would wait for all tabs to close.
+      workbox: { skipWaiting: true, clientsClaim: true },
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Chore Points',

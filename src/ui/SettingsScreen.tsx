@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useHoldReload } from '../autoUpdate';
 import { store } from '../data';
 import { CHILD_COLORS } from '../domain/defaults';
 import type { ChoreSet, Settings, Task } from '../domain/types';
@@ -13,6 +14,7 @@ interface Props {
 const FREQUENCIES = [AS_NEEDED, 1, 2, 3, 4, 5, 6, 7];
 
 export function SettingsScreen({ familyId, settings, now }: Props) {
+  useHoldReload();
   const currentWeek = weekIdOf(now);
   const initialAssignment = useMemo(
     () => Object.fromEntries(settings.children.map((c) => [c.id, setIdFor(settings, c.id, currentWeek) ?? ''])),
